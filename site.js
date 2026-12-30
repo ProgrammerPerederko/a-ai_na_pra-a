@@ -17,11 +17,12 @@ const monta=()=>{const T=TAM[S.t];
 const copos=()=>{$('cs').innerHTML=COPO.map((c,i)=>`<button id="c${i}" data-c="${i}" aria-pressed="${i===S.c}"><img src="${c.i}.webp" alt=""><span>${c.n}<em>${R(c.v)}</em></span></button>`).join('')};
 const pedido=()=>{const n=qt();$('it').innerHTML=n?S.p.map((i,k)=>`<div class="i"><header><span>${E(i.n)}</span><span>${R(i.v*i.q)}</span></header>${i.l.map(([t,x])=>`<p>${E(t)}: ${E(x.join(', '))}</p>`).join('')}${i.o?`<p>Obs.: ${E(i.o)}</p>`:''}<div class="q"><button id="m${k}" data-q="${k}" data-d="-1" aria-label="Tirar um">−</button><b>${i.q}</b><button id="p${k}" data-q="${k}" data-d="1" aria-label="Mais um">+</button></div></div>`).join(''):'<p>Ainda está vazio. Monte uma tigela ou escolha um copo.</p>'+(lembrado()?.p.length?'<button class="cta" id="re">Repetir meu último pedido</button>':'');
  $('fo').hidden=!n;$('bar').hidden=!n;$('vb').textContent=`Ver pedido (${n}): ${R(soma())}`;$('abre').textContent=n?`Meu pedido (${n})`:'Meu pedido';resumo()};
-const resumo=()=>{$('en').hidden=!ent();$('tl').hidden=!$('g3').checked;$('tt').textContent=R(soma());$('tx').textContent=ent()?'Taxa de entrega não incluída. A loja confirma o valor.':'Você retira na loja.';const m=texto();$('ms').innerHTML=E(m).replace(/\*(.+?)\*/g,'<b>$1</b>');$('za').href='https://wa.me/'+FONE+'?text='+encodeURIComponent(m);if(!falta())$('er').hidden=true};
-const mC=v=>{const n=v.replace(/\D/g,'').slice(0,8);return n.length>5?n.slice(0,5)+'-'+n.slice(5):n},CH='acai_dados',GUARDA=['no','ce2','ru','pr'];
+const resumo=()=>{$('en').hidden=!ent();$('dd').hidden=curto;$('rs').hidden=!curto;$('rt').textContent=(ent()?'Entregar para ':'Retirada por ')+$('no').value.trim()+(ent()?', '+$('ru').value.trim():'');$('tl').hidden=!$('g3').checked;$('tt').textContent=R(soma());$('tx').textContent=ent()?'Taxa de entrega não incluída. A loja confirma o valor.':'Você retira na loja.';const m=texto();$('ms').innerHTML=E(m).replace(/\*(.+?)\*/g,'<b>$1</b>');$('za').href='https://wa.me/'+FONE+'?text='+encodeURIComponent(m);if(!falta())$('er').hidden=true};
+const mC=v=>{const n=v.replace(/\D/g,'').slice(0,8);return n.length>5?n.slice(0,5)+'-'+n.slice(5):n},CH='acai_dados',NAO='acai_nao',GUARDA=['no','ce2','ru','pr'];
 const preco=n=>(TAM.find(t=>n==='Açaí '+t.n)||COPO.find(c=>n.startsWith('Copo '+c.n+' ')))?.v;
 const lembrado=()=>{try{const d=JSON.parse(localStorage.getItem(CH));return d?.f&&Array.isArray(d.p)?d:null}catch{return null}};
-const lembra=()=>{try{$('lb').checked?localStorage.setItem(CH,JSON.stringify({f:GUARDA.map(i=>$(i).value.trim()),p:S.p})):localStorage.removeItem(CH)}catch{}};
+let curto=false;const completo=()=>!!($('no').value.trim()&&$('ru').value.trim());
+const lembra=()=>{try{if($('lb').checked){localStorage.setItem(CH,JSON.stringify({f:GUARDA.map(i=>$(i).value.trim()),p:S.p}));localStorage.removeItem(NAO)}else{localStorage.removeItem(CH);localStorage.setItem(NAO,'1')}}catch{}};
 $('ce2').addEventListener('input',e=>e.target.value=mC(e.target.value));
 $('lb').addEventListener('change',()=>{if(!$('lb').checked){lembra();aviso('Dados apagados deste aparelho')}});
 const calmo=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -43,13 +44,14 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b
  else if(b.id==='ad'){if(!S.s[0].length)return aviso('Escolha pelo menos 1 creme');const T=TAM[S.t];poe({n:'Açaí '+T.n,v:T.v,l:S.s.map((x,k)=>[GR[k].n,[...x]]).filter(x=>x[1].length),o:$('ob').value.trim()},$('sv'));S.s=[[],[],[]];$('ob').value='';monta()}
  else if(d.q){const i=S.p[d.q];i.q+=+d.d;if(i.q<1)S.p.splice(d.q,1);pedido();$(b.id)?.focus()}
  else if(b.id==='re'){const d=lembrado();if(d){S.p=d.p.map(x=>({...x,v:preco(x.n)??x.v}));pedido();aviso('Último pedido copiado. Confira e envie.')}}
- else if(b.id==='li'){S.p=[];$('ok').hidden=true;pedido();$('dl').close()}
+ else if(b.id==='mu'){curto=false;resumo();$('no').focus()}
+ else if(b.id==='li'){curto=$('lb').checked&&completo();S.p=[];$('ok').hidden=true;pedido();$('dl').close()}
  else if(b.id==='abre'||b.id==='vb')$('dl').showModal();
  else if(b.id==='fe')$('dl').close();
- else if(b.id==='za'){const f=falta();if(f){e.preventDefault();$('er').textContent=f[1];$('er').hidden=false;$(f[0]).focus()}else{$('ok').hidden=false;lembra()}}
+ else if(b.id==='za'){const f=falta();if(f){e.preventDefault();curto=false;resumo();$('er').textContent=f[1];$('er').hidden=false;$(f[0]).focus()}else{$('ok').hidden=false;lembra()}}
  else if(b.id==='ce')navigator.clipboard.writeText($('ende').innerText.replace('\n',', ')).then(()=>aviso('Endereço copiado'),()=>aviso('Não deu para copiar. Selecione o texto do endereço.'));
  else if(b.id==='cp')navigator.clipboard.writeText(texto()).then(()=>aviso('Mensagem copiada'),()=>aviso('Selecione o texto acima para copiar'))});
 $('dl').addEventListener('click',e=>{if(e.target===$('dl'))$('dl').close()});document.addEventListener('input',resumo);
 if(!MAPA_GOOGLE)$('mp').replaceChildren($('mi').content.cloneNode(true));
-const ini=d=>{if(d?.S?.p?.every(i=>i.l.every(Array.isArray))){S=d.S;CAMPOS.forEach(i=>$(i).value=d.f[i]||'');RAD.forEach(i=>$(i).checked=!!d.r[i])}monta();copos();pedido();const m=lembrado();if(m){$('lb').checked=true;if(!$('no').value)GUARDA.forEach((i,k)=>$(i).value=m.f[k]||'');resumo()}};
+const ini=d=>{if(d?.S?.p?.every(i=>i.l.every(Array.isArray))){S=d.S;CAMPOS.forEach(i=>$(i).value=d.f[i]||'');RAD.forEach(i=>$(i).checked=!!d.r[i])}monta();copos();pedido();const m=lembrado();try{$('lb').checked=!localStorage.getItem(NAO)}catch{}if(m){if(!$('no').value)GUARDA.forEach((i,k)=>$(i).value=m.f[k]||'');curto=completo();resumo()}};
 const h=window.claude?.hot;h?.snapshot?.(()=>({S,f:Object.fromEntries(CAMPOS.map(i=>[i,$(i).value])),r:Object.fromEntries(RAD.map(i=>[i,$(i).checked]))}));h?.ready?h.ready(ini):ini(h?.data);}

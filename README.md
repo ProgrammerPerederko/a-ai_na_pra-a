@@ -9,7 +9,7 @@ Site de uma açaiteria em Senador Sá, CE. O cliente monta a tigela, vê os ingr
 - Montagem da tigela com fotos, respeitando o limite de cremes, frutas e adicionais de cada tamanho
 - Copos de sabores fixos
 - Pedido pelo WhatsApp com entrega ou retirada, pagamento e troco
-- Opção de lembrar os dados e repetir o último pedido, guardados só no aparelho do cliente
+- Lembra os dados e repete o último pedido, tudo guardado só no aparelho do cliente
 - Google Maps com a localização da loja
 
 ## Como abrir
