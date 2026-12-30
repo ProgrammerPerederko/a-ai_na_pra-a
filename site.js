@@ -2,7 +2,7 @@
 const CAMPOS=['ob','no','ce2','ru','pr','tr'],RAD=['r1','r2','g1','g2','g3'],ESC=[.86,.91,.96,1];
 let S={t:1,c:1,s:[['Ninho com Nutella'],['Morango','Kiwi'],['Granola']],p:[]},tm;
 const itens=GR.map(g=>g.c.flatMap(c=>c[1].map(i=>i[0]))),qt=()=>S.p.reduce((a,i)=>a+i.q,0),soma=()=>S.p.reduce((a,i)=>a+i.v*i.q,0),ent=()=>$('r1').checked,plu=(k,m)=>GR[k].u[m>1?1:0];
-const aviso=t=>{const a=$('av');($('dc').open?$('dc'):$('dl').open?$('dl'):document.body).append(a);a.textContent=t;a.hidden=false;clearTimeout(tm);tm=setTimeout(()=>a.hidden=true,2600)};
+const aviso=t=>{const a=$('av');($('dl').open?$('dl'):document.body).append(a);a.textContent=t;a.hidden=false;clearTimeout(tm);tm=setTimeout(()=>a.hidden=true,2600)};
 const texto=()=>{const l=['*PEDIDO DE TESTE*',''],v=i=>$(i).value.trim(),tr=v('tr'),g=RAD.slice(2).map($).find(e=>e.checked).value,cep=v('ce2');
  S.p.forEach(i=>{l.push(`*${i.q}x ${i.n.replace(' sabor','')}* - ${R(i.v*i.q)}`);i.l.forEach(([t,x])=>{const u=GR.find(y=>y.n===t)?.u[x.length>1?1:0]||t;l.push(u[0].toUpperCase()+u.slice(1)+': '+x.join(', '))});if(i.o)l.push('Obs.: '+i.o);l.push('')});
  l.push(`*Total: ${R(soma())}*`+(ent()?' + entrega':''),g+(g==='Dinheiro'&&tr?`, troco para ${/^\d/.test(tr)?'R$ ':''}${tr}`:''),'');
@@ -15,33 +15,15 @@ const monta=()=>{const T=TAM[S.t];
  GR.forEach((g,k)=>{const n=S.s[k].length,m=T.m[k],e=$('n'+k);e.textContent=`${n} de ${m}`;e.className=n===m?'ok':'';itens[k].forEach((o,j)=>{const b=$(`o${k}-${j}`),p=S.s[k].includes(o);b.setAttribute('aria-pressed',p);b.className=!p&&n>=m?'no':''})});
  Tigela($('sv'),S.s,ESC[S.t]);$('vp').textContent=`${T.n} por ${R(T.v)}`;$('vt').textContent=S.s.flat().join(', ')||'Escolha os sabores e veja sua tigela aqui.'};
 const copos=()=>{$('cs').innerHTML=COPO.map((c,i)=>`<button id="c${i}" data-c="${i}" aria-pressed="${i===S.c}"><img src="${c.i}.webp" alt=""><span>${c.n}<em>${R(c.v)}</em></span></button>`).join('')};
-const pedido=()=>{const n=qt();$('it').innerHTML=n?S.p.map((i,k)=>`<div class="i"><header><span>${E(i.n)}</span><span>${R(i.v*i.q)}</span></header>${i.l.map(([t,x])=>`<p>${E(t)}: ${E(x.join(', '))}</p>`).join('')}${i.o?`<p>Obs.: ${E(i.o)}</p>`:''}<div class="q"><button id="m${k}" data-q="${k}" data-d="-1" aria-label="Tirar um">−</button><b>${i.q}</b><button id="p${k}" data-q="${k}" data-d="1" aria-label="Mais um">+</button></div></div>`).join(''):'<p>Ainda está vazio. Monte uma tigela ou escolha um copo.</p>';
+const pedido=()=>{const n=qt();$('it').innerHTML=n?S.p.map((i,k)=>`<div class="i"><header><span>${E(i.n)}</span><span>${R(i.v*i.q)}</span></header>${i.l.map(([t,x])=>`<p>${E(t)}: ${E(x.join(', '))}</p>`).join('')}${i.o?`<p>Obs.: ${E(i.o)}</p>`:''}<div class="q"><button id="m${k}" data-q="${k}" data-d="-1" aria-label="Tirar um">−</button><b>${i.q}</b><button id="p${k}" data-q="${k}" data-d="1" aria-label="Mais um">+</button></div></div>`).join(''):'<p>Ainda está vazio. Monte uma tigela ou escolha um copo.</p>'+(lembrado()?.p.length?'<button class="cta" id="re">Repetir meu último pedido</button>':'');
  $('fo').hidden=!n;$('bar').hidden=!n;$('vb').textContent=`Ver pedido (${n}): ${R(soma())}`;$('abre').textContent=n?`Meu pedido (${n})`:'Meu pedido';resumo()};
 const resumo=()=>{$('en').hidden=!ent();$('tl').hidden=!$('g3').checked;$('tt').textContent=R(soma());$('tx').textContent=ent()?'Taxa de entrega não incluída. A loja confirma o valor.':'Você retira na loja.';const m=texto();$('ms').innerHTML=E(m).replace(/\*(.+?)\*/g,'<b>$1</b>');$('za').href='https://wa.me/'+FONE+'?text='+encodeURIComponent(m);if(!falta())$('er').hidden=true};
-let C=null,modo='',tel='';
-const nums=v=>v.replace(/\D/g,''),mF=v=>{const n=nums(v).slice(0,11);return n.length<3?n:n.length<7?`(${n.slice(0,2)}) ${n.slice(2)}`:`(${n.slice(0,2)}) ${n.slice(2,n.length-4)}-${n.slice(-4)}`},mC=v=>{const n=nums(v).slice(0,8);return n.length>5?n.slice(0,5)+'-'+n.slice(5):n};
-const cab=()=>{$('eu').textContent=C?'Olá, '+C.perfil.nome.split(' ')[0]:'Entrar';$('cv').innerHTML=C?`<span>Pedindo como <b>${E(C.perfil.nome)}</b>. Seus dados já estão preenchidos.</span>`:'<span>Quer guardar seus dados e pedidos para a próxima vez?</span><button class="lk" id="ei">Entrar ou criar cadastro</button>'};
-const enche=()=>{if(!C)return;const p=C.perfil;$('no').value=p.nome;$('ce2').value=p.cep;$('ru').value=[p.rua+', '+p.num,p.bairro].filter(Boolean).join(', ');$('pr').value=p.ref||'';resumo()};
+const mC=v=>{const n=v.replace(/\D/g,'').slice(0,8);return n.length>5?n.slice(0,5)+'-'+n.slice(5):n},CH='acai_dados',GUARDA=['no','ce2','ru','pr'];
 const preco=n=>(TAM.find(t=>n==='Açaí '+t.n)||COPO.find(c=>n.startsWith('Copo '+c.n+' ')))?.v;
-const nota='<p class="n">Nesta amostra, os dados ficam só neste aparelho.</p>';
-const conta=()=>{const c=$('cc'),p=C?.perfil||{};
- if(C&&modo!=='dados'){const F=FIDELIDADE,n=C.pedidos.length,f=n%F.pedidos||(n?F.pedidos:0);$('ct').textContent='Olá, '+p.nome.split(' ')[0];
-  c.innerHTML=`<div class="fi"><h3>Cartão fidelidade</h3><p>${f>=F.pedidos?`Você completou! Peça o seu prêmio: ${F.premio}.`:`${f} de ${F.pedidos} pedidos. Completou, ganha ${F.premio}.`}</p><div class="se" role="img" aria-label="${f} de ${F.pedidos} carimbos">${[...Array(F.pedidos)].map((_,i)=>`<i class="${i<f?'t':''}">${i<f?'<img src="selo.webp" alt="">':''}</i>`).join('')}</div>${F.exemplo?'<p>Regra de exemplo. A loja define a quantidade e o prêmio.</p>':''}</div>
-  <h3>Meus pedidos</h3>${n?C.pedidos.map((o,i)=>`<div class="hp"><header><span>${new Date(o.quando).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}</span><span>${R(o.itens.reduce((a,x)=>a+x.v*x.q,0))}</span></header>${o.itens.map(x=>`<p><b>${x.q}x ${E(x.n)}</b>${x.l.length?': '+E(x.l.flatMap(y=>y[1]).join(', ')):''}</p>`).join('')}<button class="cta" id="h${i}" data-h="${i}">Pedir de novo</button></div>`).join(''):'<p>Seu primeiro pedido vai aparecer aqui.</p>'}
-  <div class="cv"><span><b>Entregar em:</b> ${E(p.rua)}, ${E(p.num)}${p.bairro?', '+E(p.bairro):''}. CEP ${E(p.cep)}</span><button class="lk" id="ed">Mudar meus dados</button></div><button class="fe" id="sa1">Sair da conta</button>${nota}`}
- else if(C||modo==='novo'){$('ct').textContent=C?'Meus dados':'Criar cadastro';const t=(i,r,v,x='')=>`<label for="${i}">${r}<input id="${i}" value="${E(v||'')}" ${x}></label>`;
-  c.innerHTML=`<form class="f" id="fcad" novalidate>${t('cn','Seu nome',p.nome,'autocomplete="name" maxlength="60"')}${t('cf','WhatsApp com DDD',mF(p.fone||tel),'inputmode="tel" autocomplete="tel-national" placeholder="(88) 90000-0000"')}${t('cp1','CEP',p.cep||CEP_LOJA,'inputmode="numeric" autocomplete="postal-code" maxlength="9"')}${t('cr','Rua',p.rua,'autocomplete="address-line1" maxlength="90"')}<div class="du">${t('cu','Número',p.num,'maxlength="10"')}${t('cb','Bairro',p.bairro,'maxlength="50"')}</div>${t('cx','Ponto de referência',p.ref,'maxlength="100"')}${C?'':'<label class="ck" for="ca"><input type="checkbox" id="ca"><span>Aceito guardar meus dados para facilitar os próximos pedidos. Posso apagar quando quiser.</span></label>'}<p class="ex" id="ee" role="alert" hidden></p><button class="cta">${C?'Salvar':'Criar cadastro'}</button></form>${C?'<button class="lk" id="vo">Voltar</button><button class="lk" id="ap">Apagar minha conta e meus pedidos</button>':'<button class="lk" id="te">Já tenho cadastro</button>'}${nota}`}
- else{$('ct').textContent='Entrar';c.innerHTML=`<p>Entre para ver seus pedidos, repetir um favorito e juntar carimbos no cartão fidelidade.</p><form class="f" id="fent" novalidate><label for="cf">WhatsApp com DDD<input id="cf" inputmode="tel" autocomplete="tel-national" placeholder="(88) 90000-0000" value="${E(mF(tel))}"></label><p class="ex" id="ee" role="alert" hidden></p><button class="cta">Entrar</button></form><button class="lk" id="cn1">Primeira vez? Criar cadastro</button><p class="n">O cadastro é opcional. Dá para pedir sem ele.</p>${nota}`}};
-const erro=(t,i)=>{$('ee').textContent=t;$('ee').hidden=false;$(i).focus()};
-const abreConta=()=>{modo=C?'':'entrar';$('dl').close();conta();$('dc').showModal()};
-$('dc').addEventListener('input',e=>{if(e.target.id==='cf')e.target.value=mF(e.target.value);if(e.target.id==='cp1')e.target.value=mC(e.target.value)});
+const lembrado=()=>{try{const d=JSON.parse(localStorage.getItem(CH));return d?.f&&Array.isArray(d.p)?d:null}catch{return null}};
+const lembra=()=>{try{$('lb').checked?localStorage.setItem(CH,JSON.stringify({f:GUARDA.map(i=>$(i).value.trim()),p:S.p})):localStorage.removeItem(CH)}catch{}};
 $('ce2').addEventListener('input',e=>e.target.value=mC(e.target.value));
-$('dc').addEventListener('submit',async e=>{e.preventDefault();const v=i=>$(i).value.trim();tel=nums(v('cf'));if(tel.length<10)return erro('Escreva o WhatsApp com DDD.','cf');
- if(e.target.id==='fent'){const c=await Dados.entrar(tel);if(!c){modo='novo';conta();$('cn').focus();return aviso('Ainda não tem cadastro. Vamos criar?')}C=c}
- else{const f=[['cn','Escreva seu nome.'],['cr','Escreva a rua.'],['cu','Escreva o número ou s/n.']].find(x=>!v(x[0]));if(f)return erro(f[1],f[0]);if(nums(v('cp1')).length!==8)return erro('O CEP tem 8 números.','cp1');if(!C&&!$('ca').checked)return erro('Marque a opção para guardar seus dados.','ca');
-  if(!C&&await Dados.entrar(tel)){await Dados.sair();modo='entrar';conta();return aviso('Esse WhatsApp já tem cadastro. É só entrar.')}
-  C=await Dados.salvar({nome:v('cn'),fone:tel,cep:v('cp1'),rua:v('cr'),num:v('cu'),bairro:v('cb'),ref:v('cx')},C?.perfil.fone)}
- modo='';cab();enche();if(qt()){$('dc').close();$('dl').showModal()}else conta();aviso('Tudo certo, '+C.perfil.nome.split(' ')[0]+'!')});
+$('lb').addEventListener('change',()=>{if(!$('lb').checked){lembra();aviso('Dados apagados deste aparelho')}});
 const calmo=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 const voa=de=>{const pra=$('abre'),b=pra.getBoundingClientRect(),a=de.getBoundingClientRect();if(calmo()||!a.width)return;const c=de.cloneNode(true);c.removeAttribute('id');c.classList.add('voa');c.querySelectorAll('*').forEach(e=>e.style.animation='none');c.style.cssText+=`;left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px;max-width:none`;document.body.append(c);
  const dx=b.left+b.width/2-a.left-a.width/2,dy=b.top+b.height/2-a.top-a.height/2;c.animate([{transform:'none'},{transform:`translate(${dx*.45}px,${dy*.5-70}px) scale(.6) rotate(-10deg)`,offset:.45},{transform:`translate(${dx}px,${dy}px) scale(.08)`,opacity:.7}],{duration:800,easing:'ease-in-out'}).finished.finally(()=>{c.remove();pra.classList.remove('pulsa');void pra.offsetWidth;pra.classList.add('pulsa')})};
@@ -60,22 +42,14 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b
  else if(d.s){const c=COPO[S.c];poe({n:`Copo ${c.n} sabor ${SAB[d.s][0]}`,v:c.v,l:[],o:''},$('c'+S.c).querySelector('img'))}
  else if(b.id==='ad'){if(!S.s[0].length)return aviso('Escolha pelo menos 1 creme');const T=TAM[S.t];poe({n:'Açaí '+T.n,v:T.v,l:S.s.map((x,k)=>[GR[k].n,[...x]]).filter(x=>x[1].length),o:$('ob').value.trim()},$('sv'));S.s=[[],[],[]];$('ob').value='';monta()}
  else if(d.q){const i=S.p[d.q];i.q+=+d.d;if(i.q<1)S.p.splice(d.q,1);pedido();$(b.id)?.focus()}
- else if(b.id==='eu'||b.id==='ei')abreConta();
- else if(b.id==='fc')$('dc').close();
- else if(b.id==='cn1'){tel=nums($('cf').value);modo='novo';conta()}
- else if(b.id==='te'){modo='entrar';conta()}
- else if(b.id==='ed'){modo='dados';conta()}
- else if(b.id==='vo'){modo='';conta()}
- else if(b.id==='sa1')Dados.sair().then(()=>{C=null;tel='';['no','ce2','ru','pr'].forEach(i=>$(i).value='');modo='entrar';cab();conta();resumo();aviso('Você saiu da conta')});
- else if(b.id==='ap'){if(b.dataset.ok)Dados.apagar(C.perfil.fone).then(()=>{C=null;tel='';['no','ce2','ru','pr'].forEach(i=>$(i).value='');modo='entrar';cab();conta();resumo();aviso('Conta apagada')});else{b.dataset.ok=1;b.textContent='Toque de novo para apagar tudo'}}
- else if(d.h){S.p=C.pedidos[d.h].itens.map(x=>({...structuredClone(x),v:preco(x.n)??x.v}));pedido();$('dc').close();$('dl').showModal();aviso('Pedido copiado. Confira e envie.')}
+ else if(b.id==='re'){const d=lembrado();if(d){S.p=d.p.map(x=>({...x,v:preco(x.n)??x.v}));pedido();aviso('Último pedido copiado. Confira e envie.')}}
  else if(b.id==='li'){S.p=[];$('ok').hidden=true;pedido();$('dl').close()}
  else if(b.id==='abre'||b.id==='vb')$('dl').showModal();
  else if(b.id==='fe')$('dl').close();
- else if(b.id==='za'){const f=falta();if(f){e.preventDefault();$('er').textContent=f[1];$('er').hidden=false;$(f[0]).focus()}else{$('ok').hidden=false;if(C)Dados.pedido(C.perfil.fone,{quando:Date.now(),itens:structuredClone(S.p)}).then(c=>{if(c)C=c})}}
+ else if(b.id==='za'){const f=falta();if(f){e.preventDefault();$('er').textContent=f[1];$('er').hidden=false;$(f[0]).focus()}else{$('ok').hidden=false;lembra()}}
  else if(b.id==='ce')navigator.clipboard.writeText($('ende').innerText.replace('\n',', ')).then(()=>aviso('Endereço copiado'),()=>aviso('Não deu para copiar. Selecione o texto do endereço.'));
  else if(b.id==='cp')navigator.clipboard.writeText(texto()).then(()=>aviso('Mensagem copiada'),()=>aviso('Selecione o texto acima para copiar'))});
-['dl','dc'].forEach(i=>$(i).addEventListener('click',e=>{if(e.target===$(i))$(i).close()}));document.addEventListener('input',resumo);
+$('dl').addEventListener('click',e=>{if(e.target===$('dl'))$('dl').close()});document.addEventListener('input',resumo);
 if(!MAPA_GOOGLE)$('mp').replaceChildren($('mi').content.cloneNode(true));
-const ini=d=>{if(d?.S?.p?.every(i=>i.l.every(Array.isArray))){S=d.S;CAMPOS.forEach(i=>$(i).value=d.f[i]||'');RAD.forEach(i=>$(i).checked=!!d.r[i])}monta();copos();pedido();cab();Dados.sessao().then(c=>{C=c;cab();if(!$('no').value)enche()})};
+const ini=d=>{if(d?.S?.p?.every(i=>i.l.every(Array.isArray))){S=d.S;CAMPOS.forEach(i=>$(i).value=d.f[i]||'');RAD.forEach(i=>$(i).checked=!!d.r[i])}monta();copos();pedido();const m=lembrado();if(m){$('lb').checked=true;if(!$('no').value)GUARDA.forEach((i,k)=>$(i).value=m.f[k]||'');resumo()}};
 const h=window.claude?.hot;h?.snapshot?.(()=>({S,f:Object.fromEntries(CAMPOS.map(i=>[i,$(i).value])),r:Object.fromEntries(RAD.map(i=>[i,$(i).checked]))}));h?.ready?h.ready(ini):ini(h?.data);}

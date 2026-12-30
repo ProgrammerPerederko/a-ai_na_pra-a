@@ -9,7 +9,7 @@ Site de uma açaiteria em Senador Sá, CE. O cliente monta a tigela, vê os ingr
 - Montagem da tigela com fotos, respeitando o limite de cremes, frutas e adicionais de cada tamanho
 - Copos de sabores fixos
 - Pedido pelo WhatsApp com entrega ou retirada, pagamento e troco
-- Cadastro opcional, histórico, "Pedir de novo" e cartão fidelidade (demonstração)
+- Opção de lembrar os dados e repetir o último pedido, guardados só no aparelho do cliente
 - Google Maps com a localização da loja
 
 ## Como abrir
@@ -20,19 +20,17 @@ Abra o `index.html` no navegador. Não precisa instalar nada: é HTML, CSS e Jav
 
 | Arquivo | Para quê |
 |---|---|
-| `cardapio.js` | Preços (em centavos), sabores, telefone, CEP e regra do cartão fidelidade |
+| `cardapio.js` | Preços (em centavos), sabores, telefone e CEP |
 | `index.html` | Textos, estilos, endereço e mapa |
 | `tigela.js` | Posição das fotos dentro da tigela |
 | `site.js` | Pedido, mensagem do WhatsApp e telas |
-| `conta.js` | Onde os dados do cliente são guardados |
 | `i/` | Fotos dos ingredientes |
 
 ## Antes de valer de verdade
 
-- [ ] Confirmar com a loja: endereço, horário, taxa de entrega e regra do cartão fidelidade
+- [ ] Confirmar com a loja: endereço, horário e taxa de entrega
 - [ ] Tirar "PEDIDO DE TESTE" da mensagem, em `site.js`
 - [ ] Tirar a faixa "Amostra feita por" e a linha `noindex`, em `index.html`
-- [ ] Trocar `conta.js` por um servidor com código de confirmação no login. Hoje os dados ficam só no `localStorage` do aparelho e o login não tem senha
 
 ## Direitos
 

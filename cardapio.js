@@ -2,8 +2,6 @@
 const FONE='558894875614';
 // O mapa é o iframe do Google no index.html. Só a prévia do Claude, que bloqueia o Google, usa a imagem.
 const MAPA_GOOGLE=!window.claude&&!/claude/.test(location.hostname+[...(location.ancestorOrigins||[])].join());
-// Cartão fidelidade: EXEMPLO. A loja define a quantidade e o prêmio.
-const FIDELIDADE={pedidos:10,premio:'1 açaí de 200g grátis',exemplo:true};
 const CEP_LOJA='62470-000';
 const TAM=[{n:'200g',v:1100,m:[1,1,3]},{n:'300g',v:1500,m:[2,2,4]},{n:'400g',v:1999,m:[2,2,5]},{n:'500g',v:2500,m:[3,2,5]}];
 // Cada item: nome e foto (pasta i). O terceiro valor "calda" cobre a tigela inteira.
