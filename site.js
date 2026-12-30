@@ -3,12 +3,11 @@ const CAMPOS=['ob','no','ce2','ru','pr','tr'],RAD=['r1','r2','g1','g2','g3'],ESC
 let S={t:1,c:1,s:[['Ninho com Nutella'],['Morango','Kiwi'],['Granola']],p:[]},tm;
 const itens=GR.map(g=>g.c.flatMap(c=>c[1].map(i=>i[0]))),qt=()=>S.p.reduce((a,i)=>a+i.q,0),soma=()=>S.p.reduce((a,i)=>a+i.v*i.q,0),ent=()=>$('r1').checked,plu=(k,m)=>GR[k].u[m>1?1:0];
 const aviso=t=>{const a=$('av');($('dc').open?$('dc'):$('dl').open?$('dl'):document.body).append(a);a.textContent=t;a.hidden=false;clearTimeout(tm);tm=setTimeout(()=>a.hidden=true,2600)};
-const texto=()=>{const n=qt(),l=['*PEDIDO DE TESTE*','Açaí na Praça',''],tr=$('tr').value.trim(),g=RAD.slice(2).map($).find(e=>e.checked).value;
- S.p.forEach((i,k)=>{l.push(`*ITEM ${k+1}: ${i.n}*`,`Quantidade: ${i.q}`);i.l.forEach(([t,x])=>l.push('',`*${t}*`,...x.map(y=>'- '+y)));if(i.o)l.push('',`*Observação*`,i.o);l.push('',i.q>1?`Valor: ${i.q} x ${R(i.v)} = ${R(i.v*i.q)}`:`Valor: ${R(i.v)}`,'----------------------')});
- l.push(ent()?'*ENTREGA*':'*RETIRADA NA LOJA*','Nome: '+$('no').value.trim());
- if(ent()){l.push('Endereço: '+$('ru').value.trim());if($('ce2').value.trim())l.push('CEP: '+$('ce2').value.trim());if($('pr').value.trim())l.push('Referência: '+$('pr').value.trim())}
- l.push('','*PAGAMENTO*','Forma: '+g);if(g==='Dinheiro')l.push('Troco: '+(tr?'para '+(/^\d/.test(tr)?'R$ ':'')+tr:'não precisa'));
- l.push('----------------------',`*TOTAL: ${R(soma())}*`);if(ent())l.push('Falta somar a taxa de entrega.');return l.join('\n')};
+const texto=()=>{const l=['*PEDIDO DE TESTE*',''],v=i=>$(i).value.trim(),tr=v('tr'),g=RAD.slice(2).map($).find(e=>e.checked).value,cep=v('ce2');
+ S.p.forEach(i=>{l.push(`*${i.q}x ${i.n.replace(' sabor','')}* - ${R(i.v*i.q)}`);i.l.forEach(([t,x])=>{const u=GR.find(y=>y.n===t)?.u[x.length>1?1:0]||t;l.push(u[0].toUpperCase()+u.slice(1)+': '+x.join(', '))});if(i.o)l.push('Obs.: '+i.o);l.push('')});
+ l.push(`*Total: ${R(soma())}*`+(ent()?' + entrega':''),g+(g==='Dinheiro'&&tr?`, troco para ${/^\d/.test(tr)?'R$ ':''}${tr}`:''),'');
+ l.push(`*${ent()?'Entrega':'Retirada na loja'}:* ${v('no')}`);
+ if(ent()){l.push(v('ru')+(cep&&cep!==CEP_LOJA?', CEP '+cep:''));if(v('pr'))l.push('Ref.: '+v('pr'))}return l.join('\n')};
 const falta=()=>!$('no').value.trim()?['no','Escreva seu nome para enviar.']:ent()&&!$('ru').value.trim()?['ru','Escreva o endereço da entrega.']:null;
 const foto={cremes:'Creme de ninho, biscoito e abacaxi',frutas:'Banana, kiwi, pitaya e calda de morango',crocantes:'Granola, confeitos coloridos e chocolate'};
 const monta=()=>{const T=TAM[S.t];
